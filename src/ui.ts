@@ -1,14 +1,22 @@
 import { formatDistance } from './geo';
+import { nowIn, openStatus, weeklyRows, type OpenStatus } from './hours';
 import { escapeHtml } from './html';
+import { icons, type IconName } from './icons';
 import { directionsUrl, googleMapsUrl, reportCorrectionUrl } from './links';
 import {
   ACCESS_DESCRIPTIONS,
   ACCESS_LABELS,
+  ACCESS_SHORT,
   EQUIPMENT_CATEGORIES,
+  EQUIPMENT_FAMILY,
+  EQUIPMENT_HINTS,
   EQUIPMENT_LABELS,
+  FAMILY_LABELS,
+  FAMILY_ORDER,
   VENUE_LABELS,
   type AccessType,
   type EquipmentCategory,
+  type EquipmentFamily,
   type Space,
   type SpaceWithDistance,
   type VenueType,
@@ -20,96 +28,172 @@ export function $<T extends HTMLElement = HTMLElement>(sel: string): T {
   return el;
 }
 
-function tag(label: string): string {
-  return `<span class="tag">${escapeHtml(label)}</span>`;
+const VENUE_ICON: Record<VenueType, IconName> = {
+  makerspace: 'makerspace',
+  library: 'library',
+  university: 'university',
+  corporate: 'corporate',
+  studio: 'studio',
+  community: 'community',
+};
+
+function equipTag(c: EquipmentCategory): string {
+  const hint = EQUIPMENT_HINTS[c];
+  return `<span class="tag fam-${EQUIPMENT_FAMILY[c]}"${hint ? ` title="${escapeHtml(hint)}"` : ''}>${escapeHtml(EQUIPMENT_LABELS[c])}</span>`;
 }
 
-export function renderResults(list: HTMLElement, spaces: SpaceWithDistance[], activeId: string | null): void {
+function accessBadge(a: AccessType, long = false): string {
+  return `<span class="badge-access ${a}">${icons[a]}<span>${long ? ACCESS_LABELS[a] : ACCESS_SHORT[a]}</span></span>`;
+}
+
+function statusChip(st: OpenStatus): string {
+  return `<span class="status ${st.state}"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(st.text)}</span>`;
+}
+
+function venueLine(s: Space, withState = false): string {
+  const who = s.affiliation ? `${escapeHtml(s.affiliation)} · ` : '';
+  const place = withState ? `${escapeHtml(s.city)}, ${escapeHtml(s.state)}` : escapeHtml(s.city);
+  return `${icons[VENUE_ICON[s.venueType]]}<span>${who}${escapeHtml(VENUE_LABELS[s.venueType])} · ${place}</span>`;
+}
+
+/**
+ * Equipment tags for a card. Takes one tag from each shop area first (digital, wood, metal, ...)
+ * so the breadth of a shop reads at a glance, then fills in the rest.
+ */
+function cardTags(s: Space, max: number): string {
+  const byFamily = new Map<EquipmentFamily, EquipmentCategory[]>();
+  for (const c of s.equipmentCategories) byFamily.set(EQUIPMENT_FAMILY[c], [...(byFamily.get(EQUIPMENT_FAMILY[c]) ?? []), c]);
+  const ordered: EquipmentCategory[] = [];
+  for (let round = 0; ordered.length < s.equipmentCategories.length; round++) {
+    for (const f of FAMILY_ORDER) {
+      const c = byFamily.get(f)?.[round];
+      if (c) ordered.push(c);
+    }
+  }
+  const shown = ordered.slice(0, max).map(equipTag).join('');
+  const more = ordered.length > max ? `<span class="tag more">+${ordered.length - max}</span>` : '';
+  return shown + more;
+}
+
+export function renderResults(list: HTMLElement, spaces: SpaceWithDistance[], activeId: string | null, now: Date = new Date()): void {
   if (spaces.length === 0) {
     list.innerHTML = `<li class="empty">No spaces match. Try widening the distance or clearing a filter.</li>`;
     return;
   }
   list.innerHTML = spaces
     .map((s) => {
-      const cats = s.equipmentCategories.slice(0, 4).map((c) => tag(EQUIPMENT_LABELS[c])).join('');
-      const more = s.equipmentCategories.length > 4 ? tag(`+${s.equipmentCategories.length - 4}`) : '';
-      const meta = [ACCESS_LABELS[s.access], s.affiliation ?? VENUE_LABELS[s.venueType], s.city].filter(Boolean).join(' · ');
+      const st = openStatus(s.openHours, s.openHours ? nowIn(s.openHours.timezone, now) : { day: now.getDay(), minutes: 0 });
+      const active = s.id === activeId;
       return `<li>
-        <button class="result${s.id === activeId ? ' active' : ''}" type="button" data-id="${s.id}" aria-pressed="${s.id === activeId}">
-          <span class="dot dot-${s.access}" aria-hidden="true"></span>
-          <span>
-            <span class="result-name">${escapeHtml(s.name)}</span>
-            <span class="result-meta">${escapeHtml(meta)}</span>
-            <span class="result-tags">${cats}${more}</span>
-          </span>
-          <span class="result-dist">${formatDistance(s.distanceKm)}</span>
+        <button class="result access-${s.access}${active ? ' active' : ''}" type="button" data-id="${s.id}" aria-pressed="${active}">
+          <div class="result-top">
+            ${accessBadge(s.access)}
+            <span class="result-dist">${formatDistance(s.distanceKm)}</span>
+          </div>
+          <span class="result-name">${escapeHtml(s.name)}</span>
+          <span class="result-venue">${venueLine(s)}</span>
+          <span class="result-status">${statusChip(st)}</span>
+          <span class="result-tags">${cardTags(s, 5)}</span>
         </button>
       </li>`;
     })
     .join('');
 }
 
-function link(href: string, label: string, cls = ''): string {
-  return `<a class="${cls}" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+function link(href: string, label: string, cls = '', ext = true): string {
+  return `<a class="${cls}" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(label)}${ext ? icons.external : ''}</a>`;
 }
 
-export function renderDetail(body: HTMLElement, s: SpaceWithDistance): void {
-  const now = new Date().getFullYear();
+function section(kind: string, icon: IconName, title: string, body: string): string {
+  return `<section class="sec sec-${kind}">
+    <h3 class="sec-title">${icons[icon]}<span>${title}</span></h3>
+    <div class="sec-body">${body}</div>
+  </section>`;
+}
+
+function groupedEquipment(cats: EquipmentCategory[]): string {
+  const groups = new Map<EquipmentFamily, EquipmentCategory[]>();
+  for (const c of cats) {
+    const f = EQUIPMENT_FAMILY[c];
+    groups.set(f, [...(groups.get(f) ?? []), c]);
+  }
+  return FAMILY_ORDER.filter((f) => groups.has(f))
+    .map(
+      (f) => `<div class="fam-row">
+        <span class="fam-label fam-${f}">${FAMILY_LABELS[f]}</span>
+        <span class="result-tags">${groups.get(f)!.map(equipTag).join('')}</span>
+      </div>`,
+    )
+    .join('');
+}
+
+export function renderDetail(body: HTMLElement, s: SpaceWithDistance, now: Date = new Date()): void {
+  const year = now.getFullYear();
+  const years = s.founded !== null ? year - s.founded : null;
   const operating =
     s.founded !== null
-      ? `Since ${s.founded}${now - s.founded >= 1 ? ` (about ${now - s.founded} year${now - s.founded === 1 ? '' : 's'})` : ''}${s.foundedNote ? ` <small class="muted">· ${escapeHtml(s.foundedNote)}</small>` : ''}`
-      : 'Unknown';
-  const who = s.affiliation ? `${escapeHtml(s.affiliation)} · ` : '';
-  const dist = s.distanceKm !== null ? ` · ${formatDistance(s.distanceKm)} away` : '';
-  const cats = s.equipmentCategories.map((c) => tag(EQUIPMENT_LABELS[c])).join('');
+      ? `<strong>Since ${s.founded}</strong>${years && years >= 1 ? ` <span class="muted">· about ${years} year${years === 1 ? '' : 's'}</span>` : ''}${s.foundedNote ? `<div class="muted small">${escapeHtml(s.foundedNote)}</div>` : ''}`
+      : '<span class="muted">Founding year unknown</span>';
+  const dist = s.distanceKm !== null ? `<span class="detail-dist">${icons.pin}${formatDistance(s.distanceKm)} away</span>` : '';
+  const st = openStatus(s.openHours, s.openHours ? nowIn(s.openHours.timezone, now) : { day: now.getDay(), minutes: 0 });
+
   const equipment = s.equipment.length
-    ? `<ul class="equip">${s.equipment.map((e) => `<li>${escapeHtml(e)}</li>`).join('')}</ul>`
-    : '<em>Not listed. Check the website.</em>';
+    ? `<ul class="equip">${s.equipment.map((e) => `<li>${icons.check}<span>${escapeHtml(e)}</span></li>`).join('')}</ul>`
+    : '<p class="muted">Specific machines not listed. Check the website.</p>';
+
+  const hoursTable = s.openHours
+    ? `<table class="hours-table"><tbody>${weeklyRows(s.openHours)
+        .map((r) => `<tr${r.today ? ' class="today"' : ''}><th scope="row">${escapeHtml(r.days)}</th><td>${escapeHtml(r.hours)}</td></tr>`)
+        .join('')}</tbody></table>${s.openHours.note ? `<p class="muted small">${escapeHtml(s.openHours.note)}</p>` : ''}`
+    : '';
+  const hoursBody = `
+    <div class="status-row">${statusChip(st)}</div>
+    ${hoursTable}
+    ${s.hours ? `<p class="small${s.openHours ? ' muted' : ''}">${escapeHtml(s.hours)}</p>` : ''}
+    ${s.hoursUrl ? `<p class="small">${link(s.hoursUrl, 'Current hours on their site')}</p>` : ''}`;
+
   const contact = [
-    s.phone ? `<a href="tel:${escapeHtml(s.phone.replace(/[^+\d]/g, ''))}">${escapeHtml(s.phone)}</a>` : '',
-    s.email ? `<a href="mailto:${escapeHtml(s.email)}">${escapeHtml(s.email)}</a>` : '',
-  ].filter(Boolean).join(' · ');
+    s.phone ? `<a class="contact" href="tel:${escapeHtml(s.phone.replace(/[^+\d]/g, ''))}">${icons.phone}<span>${escapeHtml(s.phone)}</span></a>` : '',
+    s.email ? `<a class="contact" href="mailto:${escapeHtml(s.email)}">${icons.mail}<span>${escapeHtml(s.email)}</span></a>` : '',
+  ].filter(Boolean).join('');
 
   body.innerHTML = `
-    <h2 id="detail-title">${escapeHtml(s.name)}</h2>
-    <div class="subtitle">${who}${escapeHtml(VENUE_LABELS[s.venueType])} · ${escapeHtml(s.city)}, ${escapeHtml(s.state)}${dist}</div>
-    <div class="pills">
-      <span class="access-pill ${s.access}"><span class="dot dot-${s.access}" style="border-color:transparent;box-shadow:none"></span>${ACCESS_LABELS[s.access]}</span>
-    </div>
-    <p>${escapeHtml(s.description)}</p>
+    <header class="detail-head access-${s.access}">
+      <div class="detail-badges">${accessBadge(s.access, true)}${dist}</div>
+      <h2 id="detail-title">${escapeHtml(s.name)}</h2>
+      <div class="result-venue">${venueLine(s, true)}</div>
+    </header>
+    <p class="detail-desc">${escapeHtml(s.description)}</p>
     <div class="actions">
-      ${link(s.website, 'Website', 'btn btn-sm btn-primary')}
-      ${link(googleMapsUrl(s), 'Google Maps', 'btn btn-sm')}
-      ${link(directionsUrl(s), 'Directions', 'btn btn-sm')}
+      ${link(s.website, 'Website', 'btn btn-sm btn-primary', false)}
+      ${link(googleMapsUrl(s), 'Google Maps', 'btn btn-sm', false)}
+      ${link(directionsUrl(s), 'Directions', 'btn btn-sm', false)}
     </div>
-    <dl>
-      <div>
-        <dt>How to get access</dt>
-        <dd>${escapeHtml(s.accessSummary)}${s.eligibility ? `<br><small class="muted">Who: ${escapeHtml(s.eligibility)}</small>` : ''}${s.accessUrl ? `<br>${link(s.accessUrl, 'Access details →')}` : ''}</dd>
-      </div>
-      <div>
-        <dt>Equipment</dt>
-        <dd><div class="result-tags" style="margin:0 0 6px">${cats}</div>${equipment}${s.equipmentUrl ? `<div>${link(s.equipmentUrl, 'Full equipment list →')}</div>` : ''}</dd>
-      </div>
-      <div>
-        <dt>Hours</dt>
-        <dd>${s.hours ? escapeHtml(s.hours) : 'See website'}${s.hoursUrl ? `<br>${link(s.hoursUrl, 'Current hours →')}` : ''}</dd>
-      </div>
-      <div>
-        <dt>Location</dt>
-        <dd>${escapeHtml(s.address)}</dd>
-      </div>
-      <div>
-        <dt>Operating</dt>
-        <dd>${operating}</dd>
-      </div>
-      ${contact ? `<div><dt>Contact</dt><dd>${contact}</dd></div>` : ''}
-    </dl>
-    <div class="footer">
-      Last verified ${escapeHtml(s.lastVerified)}. Hours and prices change; confirm before visiting.<br>
-      ${link(reportCorrectionUrl(s), 'Report a correction')}
-      ${s.sources.length ? `<details><summary>Sources</summary><ul>${s.sources.map((u) => `<li>${link(u, shortUrl(u))}</li>`).join('')}</ul></details>` : ''}
-    </div>`;
+
+    ${section(`access-${s.access}`, s.access, 'How to get in', `
+      <p>${escapeHtml(s.accessSummary)}</p>
+      ${s.eligibility ? `<p class="kv"><span class="k">Who</span><span>${escapeHtml(s.eligibility)}</span></p>` : ''}
+      ${s.accessUrl ? `<p class="small">${link(s.accessUrl, 'Access details')}</p>` : ''}`)}
+
+    ${section('equipment', 'tools', 'Equipment', `
+      ${groupedEquipment(s.equipmentCategories)}
+      ${equipment}
+      ${s.equipmentUrl ? `<p class="small">${link(s.equipmentUrl, 'Full equipment list')}</p>` : ''}`)}
+
+    ${section(`hours hours-${st.state}`, 'clock', 'Hours', hoursBody)}
+
+    ${section('location', 'pin', 'Location', `
+      <p>${escapeHtml(s.address)}</p>`)}
+
+    ${section('history', 'history', 'Operating', `<p>${operating}</p>`)}
+
+    ${contact ? section('contact', 'phone', 'Contact', `<div class="contacts">${contact}</div>`) : ''}
+
+    <footer class="detail-foot">
+      <p>${icons.calendar} Last verified ${escapeHtml(s.lastVerified)}. Hours and prices change; confirm before visiting.</p>
+      <p>${link(reportCorrectionUrl(s), 'Report a correction')}</p>
+      ${s.sources.length ? `<details><summary>Sources (${s.sources.length})</summary><ul>${s.sources.map((u) => `<li>${link(u, shortUrl(u), '', false)}</li>`).join('')}</ul></details>` : ''}
+    </footer>`;
 }
 
 function shortUrl(u: string): string {
@@ -138,7 +222,10 @@ export function renderAccessFilters(fs: HTMLElement, counts: Record<AccessType, 
 export function renderEquipmentFilters(fs: HTMLElement, present: Set<EquipmentCategory>): void {
   const cats = EQUIPMENT_CATEGORIES.filter((c) => present.has(c));
   const html = `<div class="chips">${cats
-    .map((c) => `<label class="chip"><input type="checkbox" name="equipment" value="${c}">${EQUIPMENT_LABELS[c]}</label>`)
+    .map((c) => {
+      const hint = EQUIPMENT_HINTS[c];
+      return `<label class="chip fam-${EQUIPMENT_FAMILY[c]}"${hint ? ` title="${escapeHtml(hint)}"` : ''}><input type="checkbox" name="equipment" value="${c}">${EQUIPMENT_LABELS[c]}</label>`;
+    })
     .join('')}</div>`;
   fs.insertAdjacentHTML('beforeend', html);
 }
@@ -146,7 +233,7 @@ export function renderEquipmentFilters(fs: HTMLElement, present: Set<EquipmentCa
 export function renderVenueFilters(fs: HTMLElement, present: Set<VenueType>): void {
   const kinds = (Object.keys(VENUE_LABELS) as VenueType[]).filter((v) => present.has(v));
   const html = `<div class="chips">${kinds
-    .map((v) => `<label class="chip"><input type="checkbox" name="venue" value="${v}">${VENUE_LABELS[v]}</label>`)
+    .map((v) => `<label class="chip"><input type="checkbox" name="venue" value="${v}">${icons[VENUE_ICON[v]]}${VENUE_LABELS[v]}</label>`)
     .join('')}</div>`;
   fs.insertAdjacentHTML('beforeend', html);
 }

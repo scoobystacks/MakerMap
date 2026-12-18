@@ -10,11 +10,13 @@ const file = join(root, 'data', 'spaces.json');
 const ACCESS = new Set(['free', 'paid', 'restricted']);
 const VENUE = new Set(['makerspace', 'library', 'university', 'corporate', 'studio', 'community']);
 const EQUIPMENT = new Set([
-  '3d-printing', 'laser-cutting', 'cnc-machining', 'woodworking', 'metalworking', 'welding',
-  'electronics', 'textiles', 'sewing', 'embroidery', 'ceramics', 'printmaking', 'jewelry',
-  'glass', 'vinyl-cutting', 'large-format-printing', 'photography', 'av-media', 'computers',
-  'bikes', 'casting', 'robotics', 'prototyping',
+  '3d-printing', 'laser-cutting', 'vinyl-cutting', 'large-format-printing', 'prototyping',
+  'woodworking', 'cnc-wood', 'metalworking', 'cnc-metal', 'welding', 'casting',
+  'textiles', 'sewing', 'embroidery', 'electronics', 'robotics', 'computers',
+  'photography', 'av-media', 'ceramics', 'printmaking', 'jewelry', 'glass', 'bikes',
 ]);
+const WEEKDAYS = new Set(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']);
+const TIME = /^([01]\d|2\d|30):[0-5]\d$/; // HH:MM; end times may run past midnight up to 30:00
 
 const REQUIRED_STRINGS = ['id', 'name', 'accessSummary', 'address', 'city', 'state', 'website', 'description', 'lastVerified'];
 const NULLABLE_STRINGS = ['accessUrl', 'affiliation', 'eligibility', 'googleMapsUrl', 'foundedNote', 'hours', 'hoursUrl', 'equipmentUrl', 'phone', 'email'];
@@ -59,6 +61,9 @@ for (const s of spaces) {
   if (!('founded' in s)) err(id, 'founded is missing (use null if unknown)');
   else if (s.founded !== null && (!Number.isInteger(s.founded) || s.founded < 1800 || s.founded > 2100)) err(id, 'founded must be a 4-digit year or null');
 
+  if (!('openHours' in s)) err(id, 'openHours is missing (use null if hours vary or are unknown)');
+  else if (s.openHours !== null) validateOpenHours(id, s.openHours);
+
   if (!Array.isArray(s.equipmentCategories)) err(id, 'equipmentCategories must be an array');
   else for (const c of s.equipmentCategories) if (!EQUIPMENT.has(c)) err(id, `unknown equipment category "${c}"`);
   if (!Array.isArray(s.equipment) || s.equipment.some((e) => typeof e !== 'string')) err(id, 'equipment must be an array of strings');
@@ -68,6 +73,29 @@ for (const s of spaces) {
     if (typeof s[k] === 'string' && !/^https?:\/\//.test(s[k])) err(id, `${k} must start with http(s)://`);
   }
   if (typeof s.lastVerified === 'string' && !/^\d{4}-\d{2}-\d{2}$/.test(s.lastVerified)) err(id, 'lastVerified must be YYYY-MM-DD');
+}
+
+function validateOpenHours(id, h) {
+  if (typeof h !== 'object') { err(id, 'openHours must be an object or null'); return; }
+  if (typeof h.timezone !== 'string' || !h.timezone.includes('/')) err(id, 'openHours.timezone must be an IANA zone like America/New_York');
+  else {
+    try { new Intl.DateTimeFormat('en-US', { timeZone: h.timezone }); } catch { err(id, `unknown time zone "${h.timezone}"`); }
+  }
+  if (!('note' in h) || (h.note !== null && typeof h.note !== 'string')) err(id, 'openHours.note must be a string or null');
+  if (typeof h.weekly !== 'object' || h.weekly === null) { err(id, 'openHours.weekly must be an object'); return; }
+  let any = false;
+  for (const [day, ivs] of Object.entries(h.weekly)) {
+    if (!WEEKDAYS.has(day)) { err(id, `openHours.weekly has unknown day "${day}"`); continue; }
+    if (!Array.isArray(ivs)) { err(id, `openHours.weekly.${day} must be an array of [start, end] pairs`); continue; }
+    for (const iv of ivs) {
+      if (!Array.isArray(iv) || iv.length !== 2 || !TIME.test(iv[0]) || !TIME.test(iv[1])) { err(id, `openHours.weekly.${day} has a bad interval ${JSON.stringify(iv)}; use ["HH:MM", "HH:MM"]`); continue; }
+      const [a, b] = iv.map((t) => { const [hh, mm] = t.split(':').map(Number); return hh * 60 + mm; });
+      if (a >= 24 * 60) err(id, `openHours.weekly.${day} start must be before 24:00`);
+      if (b <= a) err(id, `openHours.weekly.${day} end must be after start (use 25:00 for 1am next day)`);
+      any = true;
+    }
+  }
+  if (!any) err(id, 'openHours.weekly has no open intervals; use null for unknown hours');
 }
 
 if (errors.length) {

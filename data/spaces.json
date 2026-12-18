@@ -19,25 +19,56 @@
     "foundedNote": "Opened May 2010 in Somerville; moved to the Holton St./Antwerp St. campus in Allston-Brighton in 2022–2023.",
     "hours": "Members: 24/7 key-fob access. Front desk (non-member entry): Mon–Thu 10am–4pm. Public tours Tue 6pm, Fri 12pm, Sat 11am.",
     "hoursUrl": "https://www.artisansasylum.com/contact",
+    "openHours": {
+      "timezone": "America/New_York",
+      "weekly": {
+        "mon": [
+          [
+            "10:00",
+            "16:00"
+          ]
+        ],
+        "tue": [
+          [
+            "10:00",
+            "16:00"
+          ]
+        ],
+        "wed": [
+          [
+            "10:00",
+            "16:00"
+          ]
+        ],
+        "thu": [
+          [
+            "10:00",
+            "16:00"
+          ]
+        ]
+      },
+      "note": "Front desk hours for non-members and visitors. Members have 24/7 key-fob access."
+    },
     "equipmentCategories": [
       "3d-printing",
       "laser-cutting",
-      "cnc-machining",
+      "prototyping",
       "woodworking",
+      "cnc-wood",
       "metalworking",
+      "cnc-metal",
       "welding",
-      "electronics",
-      "robotics",
+      "casting",
       "textiles",
       "sewing",
-      "jewelry",
-      "glass",
-      "casting",
-      "printmaking",
+      "electronics",
+      "robotics",
       "photography",
       "av-media",
-      "bikes",
-      "prototyping"
+      "printmaking",
+      "jewelry",
+      "glass",
+      "bikes"
     ],
     "equipment": [
       "Laser cutters (DigiFab shop)",
@@ -90,11 +121,59 @@
     "foundedNote": "Opened February 2011 at 370 Broadway, Cambridge; moved to Inman Square about five years later (founder interview, secondary source).",
     "hours": "Shop: Mon–Thu 12–8:30pm; Fri–Sun 11am–6pm. Dedicated studio hours: Mon 12–8pm, Wed 5:30–8:30pm, Fri 11am–6pm, Sat 1–4:30pm (other times by arrangement).",
     "hoursUrl": "https://gatherhereonline.com/pages/faq",
+    "openHours": {
+      "timezone": "America/New_York",
+      "weekly": {
+        "mon": [
+          [
+            "12:00",
+            "20:30"
+          ]
+        ],
+        "tue": [
+          [
+            "12:00",
+            "20:30"
+          ]
+        ],
+        "wed": [
+          [
+            "12:00",
+            "20:30"
+          ]
+        ],
+        "thu": [
+          [
+            "12:00",
+            "20:30"
+          ]
+        ],
+        "fri": [
+          [
+            "11:00",
+            "18:00"
+          ]
+        ],
+        "sat": [
+          [
+            "11:00",
+            "18:00"
+          ]
+        ],
+        "sun": [
+          [
+            "11:00",
+            "18:00"
+          ]
+        ]
+      },
+      "note": "Shop hours. Dedicated studio-rental hours are shorter; see the FAQ."
+    },
     "equipmentCategories": [
-      "sewing",
+      "large-format-printing",
       "textiles",
-      "embroidery",
-      "large-format-printing"
+      "sewing",
+      "embroidery"
     ],
     "equipment": [
       "BERNINA sewing machines (studio stations)",
@@ -137,17 +216,59 @@
     "foundedNote": "Approximate. Funded by a May 2021 Cummings Foundation grant for the new Charlotte and William Bloomberg Medford Public Library building, which opened in early 2022.",
     "hours": "Reservable (badged) hours Mon–Thu 9am–8:30pm, Fri 9am–5:30pm, Sat 9am–4:30pm; drop-in Mon 6–8pm and Fri 4–5:30pm",
     "hoursUrl": "https://medfordlibrary.org/makerspace/",
+    "openHours": {
+      "timezone": "America/New_York",
+      "weekly": {
+        "mon": [
+          [
+            "09:00",
+            "20:30"
+          ]
+        ],
+        "tue": [
+          [
+            "09:00",
+            "20:30"
+          ]
+        ],
+        "wed": [
+          [
+            "09:00",
+            "20:30"
+          ]
+        ],
+        "thu": [
+          [
+            "09:00",
+            "20:30"
+          ]
+        ],
+        "fri": [
+          [
+            "09:00",
+            "17:30"
+          ]
+        ],
+        "sat": [
+          [
+            "09:00",
+            "16:30"
+          ]
+        ]
+      },
+      "note": "Reservable hours for badged users. Drop-in sessions Mon 6–8pm and Fri 4–5:30pm."
+    },
     "equipmentCategories": [
       "3d-printing",
       "laser-cutting",
-      "cnc-machining",
       "vinyl-cutting",
+      "woodworking",
+      "cnc-wood",
       "sewing",
       "electronics",
       "robotics",
-      "av-media",
       "computers",
-      "woodworking"
+      "av-media"
     ],
     "equipment": [
       "Glowforge Pro laser cutter",
@@ -196,14 +317,56 @@
     "foundedNote": "Opened January 2019, funded by a gift from the estate of Keith Nolop.",
     "hours": "Fall/spring: Mon–Thu 9am–11pm; Fri 9am–6pm; Sun 9am–11pm; Sat usually closed. Summer: weekdays 9am–5pm. Closed between terms.",
     "hoursUrl": "https://nolop.org/hours/",
+    "openHours": {
+      "timezone": "America/New_York",
+      "weekly": {
+        "mon": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "tue": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "wed": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "thu": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "fri": [
+          [
+            "09:00",
+            "18:00"
+          ]
+        ],
+        "sun": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ]
+      },
+      "note": "Fall and spring term hours. Summer: weekdays 9am–5pm. Closed between terms."
+    },
     "equipmentCategories": [
       "3d-printing",
       "laser-cutting",
-      "cnc-machining",
+      "prototyping",
       "woodworking",
-      "electronics",
+      "cnc-wood",
       "metalworking",
-      "prototyping"
+      "electronics"
     ],
     "equipment": [
       "Universal VLS 3.60 laser cutter",
@@ -252,19 +415,62 @@
     "foundedNote": "Opening year not stated on official pages. The SEC building opened in 2021 and SEAS news about the REEF Makerspace begins in 2023.",
     "hours": "Swipe access: Sun–Thu 6am–2am; Fri 6am–5pm; Sat closed. Staffed hours vary by semester.",
     "hoursUrl": "https://seas.harvard.edu/reef-makerspace",
+    "openHours": {
+      "timezone": "America/New_York",
+      "weekly": {
+        "sun": [
+          [
+            "06:00",
+            "26:00"
+          ]
+        ],
+        "mon": [
+          [
+            "06:00",
+            "26:00"
+          ]
+        ],
+        "tue": [
+          [
+            "06:00",
+            "26:00"
+          ]
+        ],
+        "wed": [
+          [
+            "06:00",
+            "26:00"
+          ]
+        ],
+        "thu": [
+          [
+            "06:00",
+            "26:00"
+          ]
+        ],
+        "fri": [
+          [
+            "06:00",
+            "17:00"
+          ]
+        ]
+      },
+      "note": "Swipe-access hours for Harvard affiliates. Staffed hours are shorter and vary by semester."
+    },
     "equipmentCategories": [
       "3d-printing",
       "laser-cutting",
-      "cnc-machining",
+      "vinyl-cutting",
+      "prototyping",
       "woodworking",
-      "electronics",
+      "cnc-wood",
+      "cnc-metal",
+      "casting",
       "sewing",
       "embroidery",
-      "vinyl-cutting",
-      "casting",
+      "electronics",
       "photography",
-      "bikes",
-      "prototyping"
+      "bikes"
     ],
     "equipment": [
       "Epilog Fusion Edge and Epilog Fusion Pro laser cutters",
@@ -311,14 +517,15 @@
     "foundedNote": "Opened July 6, 2021 on the lower level (L2) of the Main Library.",
     "hours": "Varies; Open Shop sessions several times a week (weekday afternoons/evenings and Saturdays). See the calendar.",
     "hoursUrl": "https://cambridgepl.libcal.com/calendar/publicevents/?cid=7052&t=m&d=0000-00-00&cal=7052&ct=48843&inc=0",
+    "openHours": null,
     "equipmentCategories": [
       "3d-printing",
       "laser-cutting",
       "vinyl-cutting",
       "sewing",
       "embroidery",
-      "av-media",
-      "computers"
+      "computers",
+      "av-media"
     ],
     "equipment": [
       "Epilog Zing 16 laser cutter",

@@ -3,6 +3,7 @@ import rawSpaces from '../data/spaces.json';
 import { BOSTON, createMap } from './map/index';
 import { geocode, locateUser, withDistance, type LatLng } from './geo';
 import { activeFilterCount, applyFilters, emptyFilters, type FilterState, type SortKey } from './filters';
+import { formatTime } from './hours';
 import { initTheme, onSystemThemeChange, toggleTheme } from './theme';
 import { REPO_URL, suggestSpaceUrl } from './links';
 import {
@@ -50,6 +51,12 @@ const els = {
   venueFs: $('#filter-venue'),
   radius: $<HTMLInputElement>('#filter-radius'),
   radiusOut: $('#radius-out'),
+  openNow: $<HTMLInputElement>('#open-now'),
+  hoursWhen: $<HTMLDetailsElement>('#hours-when'),
+  dayChips: $('#day-chips'),
+  time: $<HTMLInputElement>('#filter-time'),
+  timeOut: $('#time-out'),
+  hoursHint: $('#hours-hint'),
   list: $('#list'),
   listToggle: $('#list-toggle'),
   listToggleLabel: $('#list-toggle-label'),
@@ -78,7 +85,7 @@ renderVenueFilters(els.venueFs, new Set(spaces.map((s) => s.venueType)));
 
 els.filters.addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;
-  if (input.type !== 'checkbox') return;
+  if (input.type !== 'checkbox' || input.id === 'open-now') return;
   const set =
     input.name === 'access' ? (filters.access as Set<string>)
     : input.name === 'equipment' ? (filters.equipment as Set<string>)
@@ -97,6 +104,36 @@ els.radius.addEventListener('input', () => {
   update();
 });
 
+// ---------- Hours filter ----------
+// "Open now" wins. Otherwise a chosen day (and optional time on the slider) filters by posted hours.
+function syncHours() {
+  const day = els.dayChips.querySelector<HTMLInputElement>('input[name=day]:checked');
+  const t = Number(els.time.value);
+  if (els.openNow.checked) {
+    filters.hours = { mode: 'now', day: new Date().getDay(), minutes: null };
+  } else if (day) {
+    filters.hours = { mode: 'at', day: Number(day.value), minutes: t > 0 ? t * 15 : null };
+  } else {
+    filters.hours = { mode: 'off', day: new Date().getDay(), minutes: null };
+  }
+  els.timeOut.textContent = t > 0 ? formatTime(t * 15) : 'any time that day';
+  els.hoursHint.hidden = filters.hours.mode === 'off';
+  update();
+}
+els.openNow.addEventListener('change', syncHours);
+els.dayChips.addEventListener('change', () => {
+  els.hoursWhen.open = true;
+  syncHours();
+});
+els.time.addEventListener('input', () => {
+  // Moving the slider without a day picked means "today".
+  if (!els.dayChips.querySelector<HTMLInputElement>('input[name=day]:checked')) {
+    const today = els.dayChips.querySelector<HTMLInputElement>(`input[name=day][value="${new Date().getDay()}"]`);
+    if (today) today.checked = true;
+  }
+  syncHours();
+});
+
 els.filtersToggle.addEventListener('click', () => setFiltersOpen(els.filters.hidden));
 els.filtersClose.addEventListener('click', () => setFiltersOpen(false));
 els.filtersClear.addEventListener('click', () => {
@@ -106,8 +143,10 @@ els.filtersClear.addEventListener('click', () => {
   filters.radiusKm = null;
   els.radius.value = String(RADIUS_ANY);
   els.radiusOut.textContent = 'any distance';
-  els.filters.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((c) => { c.checked = false; });
-  update();
+  els.filters.querySelectorAll<HTMLInputElement>('input[type=checkbox], input[type=radio]').forEach((c) => { c.checked = false; });
+  els.time.value = '0';
+  els.hoursWhen.open = false;
+  syncHours();
 });
 
 function setFiltersOpen(open: boolean) {
@@ -288,6 +327,15 @@ document.addEventListener('keydown', (e) => {
   else if (!els.filters.hidden) setFiltersOpen(false);
   else if (!els.detail.hidden) closeDetail();
 });
+
+// Open/closed status drifts with the clock: re-render once a minute.
+window.setInterval(() => {
+  update();
+  if (activeId) {
+    const s = visible.find((x) => x.id === activeId);
+    if (s) renderDetail(els.detailBody, s);
+  }
+}, 60_000);
 
 // ---------- Boot ----------
 update();

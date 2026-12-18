@@ -48,6 +48,30 @@
         <fieldset class="filter-group" id="filter-access">
           <legend>Access type</legend>
         </fieldset>
+        <fieldset class="filter-group" id="filter-hours">
+          <legend>Hours</legend>
+          <label class="switch">
+            <input id="open-now" type="checkbox" name="open-now" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span><strong>Open now</strong><small>Uses each space's posted hours and time zone.</small></span>
+          </label>
+          <details id="hours-when" class="when">
+            <summary>Or pick a day and time</summary>
+            <div id="day-chips" class="chips day-chips" role="radiogroup" aria-label="Day of week">
+              <label class="chip"><input type="radio" name="day" value="0">Sun</label>
+              <label class="chip"><input type="radio" name="day" value="1">Mon</label>
+              <label class="chip"><input type="radio" name="day" value="2">Tue</label>
+              <label class="chip"><input type="radio" name="day" value="3">Wed</label>
+              <label class="chip"><input type="radio" name="day" value="4">Thu</label>
+              <label class="chip"><input type="radio" name="day" value="5">Fri</label>
+              <label class="chip"><input type="radio" name="day" value="6">Sat</label>
+            </div>
+            <label class="range-label" for="filter-time"><span>Open at</span> <output id="time-out">any time that day</output></label>
+            <input id="filter-time" type="range" min="0" max="96" step="1" value="0" aria-label="Time of day, in 15 minute steps" />
+            <div class="range-ticks" aria-hidden="true"><span>any</span><span>6am</span><span>noon</span><span>6pm</span><span>12am</span></div>
+          </details>
+          <p class="hint" id="hours-hint" hidden>Spaces without posted hours are hidden while an hours filter is on.</p>
+        </fieldset>
         <fieldset class="filter-group" id="filter-equipment">
           <legend>Equipment</legend>
           <p class="hint">Show spaces with <strong>any</strong> of the selected tools.</p>

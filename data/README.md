@@ -30,9 +30,10 @@ typo can't reach the live site.
 | `googleMapsUrl` | string \| null | a `https://www.google.com/maps/search/?api=1&query=…` link |
 | `founded` | integer \| null | year it opened |
 | `foundedNote` | string \| null | source or caveat for `founded` |
-| `hours` | string \| null | short free text |
+| `hours` | string \| null | short free text, shown verbatim |
 | `hoursUrl` | string \| null | |
-| `equipmentCategories` | string[] | from the list in `src/types.ts` (`3d-printing`, `laser-cutting`, `cnc-machining`, `woodworking`, `metalworking`, `welding`, `electronics`, `textiles`, `sewing`, `embroidery`, `ceramics`, `printmaking`, `jewelry`, `glass`, `vinyl-cutting`, `large-format-printing`, `photography`, `av-media`, `computers`, `bikes`, `casting`, `robotics`, `prototyping`) |
+| `openHours` | object \| null | machine-readable hours for the "Open now" filter; `null` when hours vary or are unknown (such spaces are hidden while an hours filter is on). Shape: `{ "timezone": "America/New_York", "weekly": { "mon": [["09:00", "20:30"]], ... }, "note": "What these hours cover" \| null }`. Days are `sun`..`sat`; a missing day is closed. Times are `HH:MM` local; an end time may pass midnight as `"26:00"` (2am next day). |
+| `equipmentCategories` | string[] | from the list in `src/types.ts` (`3d-printing`, `laser-cutting`, `vinyl-cutting`, `large-format-printing`, `prototyping`, `woodworking`, `cnc-wood`, `metalworking`, `cnc-metal`, `welding`, `casting`, `textiles`, `sewing`, `embroidery`, `electronics`, `robotics`, `computers`, `photography`, `av-media`, `ceramics`, `printmaking`, `jewelry`, `glass`, `bikes`). CNC is split by shop realm: `cnc-wood` covers CNC routers and CNC wood lathes; `cnc-metal` covers CNC mills, CNC metal lathes, and plasma cutters. A space with both gets both tags. |
 | `equipment` | string[] | specific machines as the space lists them |
 | `equipmentUrl` | string \| null | |
 | `description` | string | 2–3 neutral sentences |
