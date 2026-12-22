@@ -12,6 +12,7 @@ import {
   renderAccessFilters,
   renderDetail,
   renderEquipmentFilters,
+  renderTagPopover,
   renderResults,
   renderVenueFilters,
   toast,
@@ -67,6 +68,7 @@ const els = {
   about: $('#about'),
   aboutLink: $('#about-link'),
   aboutClose: $('#about-close'),
+  popover: $('#tag-popover'),
   suggest: $<HTMLAnchorElement>('#suggest-link'),
   source: $<HTMLAnchorElement>('#source-link'),
 };
@@ -248,6 +250,7 @@ function update() {
   visible = applyFilters(withDistance(spaces, refPoint), filters);
   mapCtl.setSpaces(visible);
   renderResults(els.results, visible, activeId);
+  closeTagPopover();
   const n = activeFilterCount(filters);
   els.filterCount.hidden = n === 0;
   els.filterCount.textContent = String(n);
@@ -257,9 +260,70 @@ function update() {
 }
 
 els.results.addEventListener('click', (e) => {
-  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.result');
-  if (btn?.dataset.id) select(btn.dataset.id, { pan: true });
+  const target = e.target as HTMLElement;
+  if (target.closest('.tag[data-cat]')) return; // handled by the popover
+  const card = target.closest<HTMLElement>('.result');
+  if (card?.dataset.id) select(card.dataset.id, { pan: true });
 });
+els.results.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target as HTMLElement;
+  if (!card.classList.contains('result') || !card.dataset.id) return;
+  e.preventDefault();
+  select(card.dataset.id, { pan: true });
+});
+
+// ---------- Equipment tag popover ----------
+// Tapping any category tag shows the models that space has for it.
+let popoverAnchor: HTMLElement | null = null;
+let popoverOpenedAt = 0;
+function openTagPopover(tag: HTMLElement) {
+  const space = spaces.find((x) => x.id === tag.dataset.space);
+  const cat = tag.dataset.cat as EquipmentCategory | undefined;
+  if (!space || !cat) return;
+  if (popoverAnchor === tag) { closeTagPopover(); return; }
+  renderTagPopover(els.popover, space, cat);
+  els.popover.hidden = false;
+  popoverAnchor = tag;
+  popoverOpenedAt = performance.now();
+  tag.setAttribute('aria-expanded', 'true');
+  positionPopover(tag);
+}
+function positionPopover(tag: HTMLElement) {
+  const r = tag.getBoundingClientRect();
+  const pop = els.popover;
+  const margin = 8;
+  const w = Math.min(320, window.innerWidth - margin * 2);
+  pop.style.width = `${w}px`;
+  let left = r.left;
+  if (left + w > window.innerWidth - margin) left = window.innerWidth - margin - w;
+  if (left < margin) left = margin;
+  const h = pop.offsetHeight;
+  let top = r.bottom + 6;
+  let above = false;
+  if (top + h > window.innerHeight - margin && r.top - h - 6 > margin) { top = r.top - h - 6; above = true; }
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+  pop.classList.toggle('above', above);
+}
+function closeTagPopover() {
+  if (els.popover.hidden) return;
+  els.popover.hidden = true;
+  popoverAnchor?.removeAttribute('aria-expanded');
+  popoverAnchor = null;
+}
+document.addEventListener('click', (e) => {
+  const target = e.target as HTMLElement;
+  const tag = target.closest<HTMLElement>('.tag[data-cat]');
+  if (tag) { e.stopPropagation(); openTagPopover(tag); return; }
+  if (!els.popover.contains(target)) closeTagPopover();
+});
+// Close when the thing it is anchored to scrolls away. A tap can itself nudge the list into
+// view and fire a scroll event a frame later, so ignore scrolls right after opening.
+document.addEventListener('scroll', () => {
+  if (performance.now() - popoverOpenedAt > 400) closeTagPopover();
+}, { capture: true, passive: true });
+window.addEventListener('resize', () => closeTagPopover());
 
 // ---------- Detail panel ----------
 function select(id: string, opts: { pan: boolean }) {
@@ -268,6 +332,7 @@ function select(id: string, opts: { pan: boolean }) {
   activeId = id;
   mapCtl.highlight(id);
   renderDetail(els.detailBody, s);
+  closeTagPopover();
   els.detail.hidden = false;
   els.detail.querySelector('.detail-inner')?.scrollTo(0, 0);
   els.results.querySelectorAll('.result').forEach((b) => {
@@ -323,7 +388,8 @@ els.about.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (!els.about.hidden) els.about.hidden = true;
+  if (!els.popover.hidden) closeTagPopover();
+  else if (!els.about.hidden) els.about.hidden = true;
   else if (!els.filters.hidden) setFiltersOpen(false);
   else if (!els.detail.hidden) closeDetail();
 });

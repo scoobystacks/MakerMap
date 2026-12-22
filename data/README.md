@@ -9,8 +9,8 @@ typo can't reach the live site.
 - **Verify it exists and is active** from the space's own website before
   adding it, and set `lastVerified` to the date you checked.
 - Use `null` for anything you don't know. Never guess prices, years, or tools.
-- Keep `equipment` to the 8–15 most notable items. Link the full list in
-  `equipmentUrl`.
+- Keep `equipment` to the most notable models, a few per category. Link the
+  full list in `equipmentUrl`.
 
 ## Fields
 
@@ -34,7 +34,7 @@ typo can't reach the live site.
 | `hoursUrl` | string \| null | |
 | `openHours` | object \| null | machine-readable hours for the "Open now" filter; `null` when hours vary or are unknown (such spaces are hidden while an hours filter is on). Shape: `{ "timezone": "America/New_York", "weekly": { "mon": [["09:00", "20:30"]], ... }, "note": "What these hours cover" \| null }`. Days are `sun`..`sat`; a missing day is closed. Times are `HH:MM` local; an end time may pass midnight as `"26:00"` (2am next day). |
 | `equipmentCategories` | string[] | from the list in `src/types.ts` (`3d-printing`, `laser-cutting`, `vinyl-cutting`, `large-format-printing`, `prototyping`, `woodworking`, `cnc-wood`, `metalworking`, `cnc-metal`, `welding`, `casting`, `textiles`, `sewing`, `embroidery`, `electronics`, `robotics`, `computers`, `photography`, `av-media`, `ceramics`, `printmaking`, `jewelry`, `glass`, `bikes`). CNC is split by shop realm: `cnc-wood` covers CNC routers and CNC wood lathes; `cnc-metal` covers CNC mills, CNC metal lathes, and plasma cutters. A space with both gets both tags. |
-| `equipment` | string[] | specific machines as the space lists them |
+| `equipment` | object | specific machines grouped by category: `{ "laser-cutting": ["Epilog Zing 16"], "3d-printing": ["Prusa MK3S"], "other": ["Button press"] }`. Keys must be categories listed in `equipmentCategories` (or `other`). Tapping a category tag in the app shows these models. A category tag with no entry here is fine: the tag then says models are not listed. |
 | `equipmentUrl` | string \| null | |
 | `description` | string | 2–3 neutral sentences |
 | `phone`, `email` | string \| null | |

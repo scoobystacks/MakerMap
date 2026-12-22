@@ -66,7 +66,15 @@ for (const s of spaces) {
 
   if (!Array.isArray(s.equipmentCategories)) err(id, 'equipmentCategories must be an array');
   else for (const c of s.equipmentCategories) if (!EQUIPMENT.has(c)) err(id, `unknown equipment category "${c}"`);
-  if (!Array.isArray(s.equipment) || s.equipment.some((e) => typeof e !== 'string')) err(id, 'equipment must be an array of strings');
+  if (typeof s.equipment !== 'object' || s.equipment === null || Array.isArray(s.equipment)) {
+    err(id, 'equipment must be an object keyed by equipment category (or "other"), each holding an array of model names');
+  } else {
+    for (const [k, v] of Object.entries(s.equipment)) {
+      if (k !== 'other' && !EQUIPMENT.has(k)) err(id, `equipment has unknown category "${k}"`);
+      else if (k !== 'other' && Array.isArray(s.equipmentCategories) && !s.equipmentCategories.includes(k)) err(id, `equipment lists "${k}" but equipmentCategories does not include it`);
+      if (!Array.isArray(v) || v.length === 0 || v.some((e) => typeof e !== 'string' || !e.trim())) err(id, `equipment.${k} must be a non-empty array of strings`);
+    }
+  }
   if (!Array.isArray(s.sources) || s.sources.length === 0) err(id, 'sources must be a non-empty array of URLs');
 
   for (const k of ['website', 'accessUrl', 'googleMapsUrl', 'hoursUrl', 'equipmentUrl']) {

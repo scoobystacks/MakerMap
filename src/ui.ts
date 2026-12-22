@@ -37,9 +37,9 @@ const VENUE_ICON: Record<VenueType, IconName> = {
   community: 'community',
 };
 
-function equipTag(c: EquipmentCategory): string {
-  const hint = EQUIPMENT_HINTS[c];
-  return `<span class="tag fam-${EQUIPMENT_FAMILY[c]}"${hint ? ` title="${escapeHtml(hint)}"` : ''}>${escapeHtml(EQUIPMENT_LABELS[c])}</span>`;
+/** A category tag. It is a button: tapping it opens a popover listing that space's models. */
+function equipTag(c: EquipmentCategory, spaceId: string): string {
+  return `<button type="button" class="tag fam-${EQUIPMENT_FAMILY[c]}" data-space="${escapeHtml(spaceId)}" data-cat="${c}" aria-haspopup="dialog">${escapeHtml(EQUIPMENT_LABELS[c])}</button>`;
 }
 
 function accessBadge(a: AccessType, long = false): string {
@@ -70,7 +70,7 @@ function cardTags(s: Space, max: number): string {
       if (c) ordered.push(c);
     }
   }
-  const shown = ordered.slice(0, max).map(equipTag).join('');
+  const shown = ordered.slice(0, max).map((c) => equipTag(c, s.id)).join('');
   const more = ordered.length > max ? `<span class="tag more">+${ordered.length - max}</span>` : '';
   return shown + more;
 }
@@ -85,7 +85,7 @@ export function renderResults(list: HTMLElement, spaces: SpaceWithDistance[], ac
       const st = openStatus(s.openHours, s.openHours ? nowIn(s.openHours.timezone, now) : { day: now.getDay(), minutes: 0 });
       const active = s.id === activeId;
       return `<li>
-        <button class="result access-${s.access}${active ? ' active' : ''}" type="button" data-id="${s.id}" aria-pressed="${active}">
+        <div class="result access-${s.access}${active ? ' active' : ''}" role="button" tabindex="0" data-id="${s.id}" aria-pressed="${active}">
           <div class="result-top">
             ${accessBadge(s.access)}
             <span class="result-dist">${formatDistance(s.distanceKm)}</span>
@@ -94,7 +94,7 @@ export function renderResults(list: HTMLElement, spaces: SpaceWithDistance[], ac
           <span class="result-venue">${venueLine(s)}</span>
           <span class="result-status">${statusChip(st)}</span>
           <span class="result-tags">${cardTags(s, 5)}</span>
-        </button>
+        </div>
       </li>`;
     })
     .join('');
@@ -111,20 +111,42 @@ function section(kind: string, icon: IconName, title: string, body: string): str
   </section>`;
 }
 
-function groupedEquipment(cats: EquipmentCategory[]): string {
+function modelList(items: string[] | undefined): string {
+  if (!items?.length) return '<p class="muted small">Specific models not listed.</p>';
+  return `<ul class="equip">${items.map((e) => `<li>${icons.check}<span>${escapeHtml(e)}</span></li>`).join('')}</ul>`;
+}
+
+function groupedEquipment(s: Space): string {
   const groups = new Map<EquipmentFamily, EquipmentCategory[]>();
-  for (const c of cats) {
+  for (const c of s.equipmentCategories) {
     const f = EQUIPMENT_FAMILY[c];
     groups.set(f, [...(groups.get(f) ?? []), c]);
   }
-  return FAMILY_ORDER.filter((f) => groups.has(f))
+  const families = FAMILY_ORDER.filter((f) => groups.has(f))
     .map(
       (f) => `<div class="fam-row">
         <span class="fam-label fam-${f}">${FAMILY_LABELS[f]}</span>
-        <span class="result-tags">${groups.get(f)!.map(equipTag).join('')}</span>
+        ${groups.get(f)!.map((c) => `<div class="cat-row">${equipTag(c, s.id)}${modelList(s.equipment[c])}</div>`).join('')}
       </div>`,
     )
     .join('');
+  const other = s.equipment.other?.length
+    ? `<div class="fam-row"><span class="fam-label fam-other">Also</span><div class="cat-row">${modelList(s.equipment.other)}</div></div>`
+    : '';
+  return families + other;
+}
+
+/** Popover body for a tapped category tag. */
+export function renderTagPopover(el: HTMLElement, s: Space, c: EquipmentCategory): void {
+  const hint = EQUIPMENT_HINTS[c];
+  el.innerHTML = `
+    <div class="pop-head">
+      <span class="tag fam-${EQUIPMENT_FAMILY[c]}">${escapeHtml(EQUIPMENT_LABELS[c])}</span>
+      <span class="muted small">at ${escapeHtml(s.name)}</span>
+    </div>
+    ${hint ? `<p class="muted small">${escapeHtml(hint)}</p>` : ''}
+    ${modelList(s.equipment[c])}
+    ${s.equipmentUrl ? `<p class="small">${link(s.equipmentUrl, 'Full equipment list')}</p>` : ''}`;
 }
 
 export function renderDetail(body: HTMLElement, s: SpaceWithDistance, now: Date = new Date()): void {
@@ -137,9 +159,6 @@ export function renderDetail(body: HTMLElement, s: SpaceWithDistance, now: Date 
   const dist = s.distanceKm !== null ? `<span class="detail-dist">${icons.pin}${formatDistance(s.distanceKm)} away</span>` : '';
   const st = openStatus(s.openHours, s.openHours ? nowIn(s.openHours.timezone, now) : { day: now.getDay(), minutes: 0 });
 
-  const equipment = s.equipment.length
-    ? `<ul class="equip">${s.equipment.map((e) => `<li>${icons.check}<span>${escapeHtml(e)}</span></li>`).join('')}</ul>`
-    : '<p class="muted">Specific machines not listed. Check the website.</p>';
 
   const hoursTable = s.openHours
     ? `<table class="hours-table"><tbody>${weeklyRows(s.openHours)
@@ -176,8 +195,7 @@ export function renderDetail(body: HTMLElement, s: SpaceWithDistance, now: Date 
       ${s.accessUrl ? `<p class="small">${link(s.accessUrl, 'Access details')}</p>` : ''}`)}
 
     ${section('equipment', 'tools', 'Equipment', `
-      ${groupedEquipment(s.equipmentCategories)}
-      ${equipment}
+      ${groupedEquipment(s)}
       ${s.equipmentUrl ? `<p class="small">${link(s.equipmentUrl, 'Full equipment list')}</p>` : ''}`)}
 
     ${section(`hours hours-${st.state}`, 'clock', 'Hours', hoursBody)}

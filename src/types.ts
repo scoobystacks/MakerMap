@@ -159,7 +159,12 @@ export interface Space {
   /** Machine-readable hours used by the "open now" filter. null when hours vary or are unknown. */
   openHours: OpenHours | null;
   equipmentCategories: EquipmentCategory[];
-  equipment: string[];
+  /**
+   * Specific machines, grouped by category. A category tag with no entry here means the
+   * shop has that area but we don't know the exact models. "other" holds gear that fits
+   * no category.
+   */
+  equipment: Partial<Record<EquipmentCategory | 'other', string[]>>;
   equipmentUrl: string | null;
   description: string;
   phone: string | null;

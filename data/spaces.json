@@ -70,23 +70,66 @@
       "glass",
       "bikes"
     ],
-    "equipment": [
-      "Laser cutters (DigiFab shop)",
-      "Formlabs SLA resin printer system",
-      "Prusa, Bambu, and Creality FDM 3D printers",
-      "ShopBot large-format CNC router",
-      "CNC plasma cutter",
-      "SawStop 5HP ICS table saws",
-      "15\" jointer and 15\" bandsaw (wood shop)",
-      "Manual and CNC mills and lathes (machine shop)",
-      "Metal shop with welding, cutting, and grinding; sandblasting and powder coating studio",
-      "Sand casting and investment casting shop",
-      "Jewelry shop with glass enamel studio",
-      "Domestic and industrial sewing machines (fiber arts)",
-      "Screen printing exposure, curing, and washout equipment",
-      "Paint booth (finishing shop)",
-      "Electronics and robotics bench; bike shop (SCUL)"
-    ],
+    "equipment": {
+      "3d-printing": [
+        "Formlabs SLA resin printer system",
+        "Prusa, Bambu, and Creality FDM 3D printers"
+      ],
+      "laser-cutting": [
+        "Laser cutters (DigiFab shop)"
+      ],
+      "woodworking": [
+        "SawStop 5HP ICS table saws",
+        "15\" jointer",
+        "15\" bandsaw"
+      ],
+      "cnc-wood": [
+        "ShopBot large-format CNC router"
+      ],
+      "metalworking": [
+        "Manual mills and lathes (machine shop)",
+        "Metal cutting and grinding tools",
+        "Sandblasting and powder coating studio"
+      ],
+      "cnc-metal": [
+        "CNC mills and CNC lathes (machine shop)",
+        "CNC plasma cutter"
+      ],
+      "welding": [
+        "Welding bays (metal shop)"
+      ],
+      "casting": [
+        "Sand casting shop",
+        "Investment casting shop"
+      ],
+      "textiles": [
+        "Fiber arts studio"
+      ],
+      "sewing": [
+        "Domestic and industrial sewing machines (fiber arts)"
+      ],
+      "electronics": [
+        "Electronics bench"
+      ],
+      "robotics": [
+        "Robotics bench"
+      ],
+      "printmaking": [
+        "Screen printing exposure, curing, and washout equipment"
+      ],
+      "jewelry": [
+        "Jewelry shop"
+      ],
+      "glass": [
+        "Glass enamel studio"
+      ],
+      "bikes": [
+        "Bike shop (SCUL)"
+      ],
+      "other": [
+        "Paint booth (finishing shop)"
+      ]
+    },
     "equipmentUrl": "https://www.artisansasylum.com/shops",
     "description": "Artisans Asylum is a nonprofit community makerspace founded in Somerville in 2010 and now based on a two-building campus in Allston-Brighton. It offers memberships, day passes, classes, and rentable private studios across roughly 17 shared shops spanning woodworking, metalworking, digital fabrication, electronics, textiles, jewelry, casting, and screen printing. Members get 24/7 access after orientation and tool testing.",
     "phone": "617-800-9010",
@@ -175,15 +218,21 @@
       "sewing",
       "embroidery"
     ],
-    "equipment": [
-      "BERNINA sewing machines (studio stations)",
-      "Six sergers / coverstitch machines",
-      "BERNINA Q24 longarm quilting machine (on frame)",
-      "BERNINA Q20 sit-down longarm quilting machine",
-      "Cutting tables, irons, and ironing stations",
-      "36\"-wide large-format printer for PDF sewing patterns",
-      "Downstairs wet work space with six machines and a sink (for parties and workshops)"
-    ],
+    "equipment": {
+      "large-format-printing": [
+        "36\"-wide large-format printer for PDF sewing patterns"
+      ],
+      "textiles": [
+        "Cutting tables, irons, and ironing stations",
+        "Downstairs wet work space with six machines and a sink (for parties and workshops)"
+      ],
+      "sewing": [
+        "BERNINA sewing machines (studio stations)",
+        "Six sergers / coverstitch machines",
+        "BERNINA Q24 longarm quilting machine (on frame)",
+        "BERNINA Q20 sit-down longarm quilting machine"
+      ]
+    },
     "equipmentUrl": "https://gatherhereonline.com/pages/about-us-our-story",
     "description": "gather here is an independently owned fabric and yarn shop and \"stitch lounge\" in Inman Square that rents studio time on BERNINA sewing machines, sergers, and longarm quilting machines. It runs sewing, knitting, crochet, embroidery, and quilting classes, prints large-format PDF patterns, and offers in-house sewing machine repair as an authorized BERNINA dealer.",
     "phone": "617-714-4880",
@@ -270,21 +319,47 @@
       "computers",
       "av-media"
     ],
-    "equipment": [
-      "Glowforge Pro laser cutter",
-      "MakerBot Sketch 3D printers (2)",
-      "Dremel DigiLab 3D45 3D printer",
-      "Bambu Lab X1-Carbon 3D printer with AMS (coming soon)",
-      "Cricut Maker with EasyPress and Mug Press",
-      "Genmitsu 3018-PROVer CNC router (coming soon)",
-      "Brother CS7000X and Janome 2212 sewing machines",
-      "Baby Lock Victory serger",
-      "Soldering stations (5) with fume extractor",
-      "Dremel rotary tool, Moto-Saw, and cordless drills",
-      "Button press (2.25 in)",
-      "Recording studio with Mac, PreSonus mic/interface, and MIDI keyboards",
-      "LEGO EV3, Ozobots, and littleBits robotics kits"
-    ],
+    "equipment": {
+      "3d-printing": [
+        "MakerBot Sketch (2)",
+        "Dremel DigiLab 3D45",
+        "Bambu Lab X1-Carbon with AMS (coming soon)"
+      ],
+      "laser-cutting": [
+        "Glowforge Pro"
+      ],
+      "vinyl-cutting": [
+        "Cricut Maker with EasyPress and Mug Press"
+      ],
+      "woodworking": [
+        "Dremel rotary tool",
+        "Dremel Moto-Saw",
+        "Cordless drills"
+      ],
+      "cnc-wood": [
+        "Genmitsu 3018-PROVer CNC router (coming soon)"
+      ],
+      "sewing": [
+        "Brother CS7000X",
+        "Janome 2212",
+        "Baby Lock Victory serger"
+      ],
+      "electronics": [
+        "Soldering stations (5) with fume extractor"
+      ],
+      "robotics": [
+        "LEGO EV3, Ozobots, and littleBits robotics kits"
+      ],
+      "computers": [
+        "Mac workstation (recording studio)"
+      ],
+      "av-media": [
+        "Recording studio with Mac, PreSonus mic/interface, and MIDI keyboards"
+      ],
+      "other": [
+        "Button press (2.25 in)"
+      ]
+    },
     "equipmentUrl": "https://medfordlibrary.org/makerspace/",
     "description": "The Medford MakerSpace and Tech Lab are two public rooms in the Charlotte and William Bloomberg Medford Public Library stocked with a laser cutter, 3D printers, a Cricut, sewing and serger machines, soldering stations, hand and power tools, and an acoustically insulated recording studio. The spaces are free to use after a General Safety badge class, with regular drop-in hours and classes for ages 8 and up.",
     "phone": "781-395-7950",
@@ -368,20 +443,35 @@
       "metalworking",
       "electronics"
     ],
-    "equipment": [
-      "Universal VLS 3.60 laser cutter",
-      "Prusa i3 MK3 3D printer farm",
-      "Inventables X-Carve 750mm CNC router",
-      "SawStop ICS table saw",
-      "Laguna 18CX vertical bandsaw",
-      "Powermatic PM2800B drill press",
-      "DeWalt miter saw and scroll saw",
-      "Tennsmith sheet metal shear and brake",
-      "Rigol MSO5074 oscilloscope",
-      "Hakko FX951 soldering stations",
-      "Proxxon hot wire foam cutter",
-      "Cordless drills, jigsaw, circular saw, router, and hand tools"
-    ],
+    "equipment": {
+      "3d-printing": [
+        "Prusa i3 MK3 printer farm"
+      ],
+      "laser-cutting": [
+        "Universal VLS 3.60"
+      ],
+      "prototyping": [
+        "Proxxon hot wire foam cutter",
+        "Cordless drills, jigsaw, circular saw, router, and hand tools"
+      ],
+      "woodworking": [
+        "SawStop ICS table saw",
+        "Laguna 18CX vertical bandsaw",
+        "Powermatic PM2800B drill press",
+        "DeWalt miter saw",
+        "Scroll saw"
+      ],
+      "cnc-wood": [
+        "Inventables X-Carve 750mm CNC router"
+      ],
+      "metalworking": [
+        "Tennsmith sheet metal shear and brake"
+      ],
+      "electronics": [
+        "Rigol MSO5074 oscilloscope",
+        "Hakko FX951 soldering stations"
+      ]
+    },
     "equipmentUrl": "https://nolop.org/faq/",
     "description": "Nolop (officially the Nolop FAST Facility) is Tufts University's makerspace, opened in January 2019 in the basement of the Science and Engineering Complex. It is free for anyone with a Tufts ID and provides laser cutting, 3D printing, CNC routing, woodworking, sheet-metal, and electronics tools, with staff on hand to teach safe use. The more dangerous woodworking tools sit in a supervised \"red zone\" with a posted schedule.",
     "phone": null,
@@ -472,19 +562,63 @@
       "photography",
       "bikes"
     ],
-    "equipment": [
-      "Epilog Fusion Edge and Epilog Fusion Pro laser cutters",
-      "Prusa MK4S, Prusa Core One L, and Snapmaker U1 FDM 3D printers",
-      "CNC routers including Carvera Air and Shapeoko 5 Pro",
-      "Woodshop: vertical bandsaw, drill press, belt/disc sander, scroll saw, compound miter saw, panel saw, cabinet router",
-      "Electronics station: soldering stations, power supplies, oscilloscopes, waveform generators",
-      "Sewing machine, serger, CNC embroidery machine, and Cricut vinyl cutter",
-      "Casting room / spray booth: thermoformer, spray paint booth, oven, fume hood, pressure pot",
-      "Dye sublimation printer and heat press",
-      "Photo booth with DSLR camera, studio lighting, and backdrops",
-      "Meta Quest 3 headset and handheld 3D scanners",
-      "Bike and skateboard repair stand and tooling"
-    ],
+    "equipment": {
+      "3d-printing": [
+        "Prusa MK4S",
+        "Prusa Core One L",
+        "Snapmaker U1"
+      ],
+      "laser-cutting": [
+        "Epilog Fusion Edge",
+        "Epilog Fusion Pro"
+      ],
+      "vinyl-cutting": [
+        "Cricut vinyl cutter"
+      ],
+      "prototyping": [
+        "Dye sublimation printer and heat press",
+        "Handheld 3D scanners",
+        "Meta Quest 3 headset"
+      ],
+      "woodworking": [
+        "Vertical bandsaw",
+        "Drill press",
+        "Belt/disc sander",
+        "Scroll saw",
+        "Compound miter saw",
+        "Panel saw",
+        "Cabinet router"
+      ],
+      "cnc-wood": [
+        "Shapeoko 5 Pro CNC router"
+      ],
+      "cnc-metal": [
+        "Makera Carvera Air desktop CNC mill"
+      ],
+      "casting": [
+        "Casting room: thermoformer, oven, fume hood, pressure pot",
+        "Spray paint booth"
+      ],
+      "sewing": [
+        "Sewing machine",
+        "Serger"
+      ],
+      "embroidery": [
+        "CNC embroidery machine"
+      ],
+      "electronics": [
+        "Soldering stations",
+        "Bench power supplies",
+        "Oscilloscopes",
+        "Waveform generators"
+      ],
+      "photography": [
+        "Photo booth with DSLR camera, studio lighting, and backdrops"
+      ],
+      "bikes": [
+        "Bike and skateboard repair stand and tooling"
+      ]
+    },
     "equipmentUrl": "https://seas.harvard.edu/reef-makerspace/makerspace-facilities",
     "description": "The REEF Makerspace (Reimagining Experiential Education & Fabrication) is Harvard SEAS's makerspace on the first floor of the Science and Engineering Complex in Allston. It gives Harvard students, staff, and faculty access to laser cutters, FDM 3D printers, CNC routers, a woodshop, electronics benches, fabric arts tools, and a casting/spray booth, supported by staff and student Maker Fellows.",
     "phone": null,
@@ -527,20 +661,34 @@
       "computers",
       "av-media"
     ],
-    "equipment": [
-      "Epilog Zing 16 laser cutter",
-      "Epilog Fusion Maker laser cutter (coming soon)",
-      "Prusa MK3S 3D printer",
-      "Roland CAMM-1 GS-24 vinyl cutter",
-      "Cricut Maker",
-      "Janome MyStyle 100 sewing machines",
-      "Elna eXtend 864 Air serger",
-      "Digital embroidery machine",
-      "Multimedia recording studio",
-      "Podcasting studio",
-      "Extended reality (XR) lab with AR/VR equipment",
-      "Software: Adobe Creative Suite, GarageBand, iMovie, CorelDRAW, Inkscape, FL Studio"
-    ],
+    "equipment": {
+      "3d-printing": [
+        "Prusa MK3S"
+      ],
+      "laser-cutting": [
+        "Epilog Zing 16",
+        "Epilog Fusion Maker (coming soon)"
+      ],
+      "vinyl-cutting": [
+        "Roland CAMM-1 GS-24",
+        "Cricut Maker"
+      ],
+      "sewing": [
+        "Janome MyStyle 100 sewing machines",
+        "Elna eXtend 864 Air serger"
+      ],
+      "embroidery": [
+        "Digital embroidery machine"
+      ],
+      "computers": [
+        "Software: Adobe Creative Suite, GarageBand, iMovie, CorelDRAW, Inkscape, FL Studio"
+      ],
+      "av-media": [
+        "Multimedia recording studio",
+        "Podcasting studio",
+        "Extended reality (XR) lab with AR/VR equipment"
+      ]
+    },
     "equipmentUrl": "https://www.cambridgema.gov/Departments/cambridgepubliclibrary/Locations/mainlibrary/thehive/digitaltraditionalfabrication",
     "description": "The Hive is the Cambridge Public Library's free STEAM makerspace on the lower level of the Main Library, with a fabrication lab, multimedia and podcasting studios, and an extended reality lab. After a short safety training and equipment badging workshops, cardholders can reserve tools and studios during Open Shop hours.",
     "phone": "857-235-9819",

@@ -56,7 +56,7 @@ function normalize(s: string): string {
 function matchesQuery(s: SpaceWithDistance, q: string): boolean {
   if (!q) return true;
   const hay = normalize(
-    [s.name, s.city, s.address, s.affiliation ?? '', s.description, ...s.equipment, ...s.equipmentCategories].join(' '),
+    [s.name, s.city, s.address, s.affiliation ?? '', s.description, ...Object.values(s.equipment).flat(), ...s.equipmentCategories].join(' '),
   );
   return q.split(/\s+/).every((term) => hay.includes(term));
 }
